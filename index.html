@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="ဝင်ငွေ ထွက်ငွေ စာရင်း">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Iris">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<title>Iris</title>
+</head>
+<body>
+<div id="lockScreen" class="lockscreen hidden">
+  <div class="lockbox">
+    <h2>အသုံးစာရင်း</h2>
+    <p class="muted">App ကိုဖွင့်ရန် PIN ထည့်ပါ</p>
+    <input id="unlockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN">
+    <button id="unlockBtn" class="wide">ဖွင့်မည်</button>
+    <button id="bioUnlock" class="secondary wide hidden">လက်ဗွေ / မျက်နှာဖြင့် ဖွင့်မည်</button>
+    <p id="lockError" class="note red"></p>
+  </div>
+</div>
+
+<div id="mainApp">
+<header class="top">
+  <h1>အသုံးစာရင်း</h1>
+  <button id="installBtn" class="small light hidden">ဖုန်းထဲ ထည့်မည်</button>
+</header>
+<main class="app">
+
+<section id="page-home" class="page">
+  <div class="card balance">
+    <div class="muted">လက်ကျန်ငွေ (MMK)</div>
+    <strong id="balance"></strong>
+    <div class="split">
+      <div><span class="muted">ဝင်ငွေ</span><b id="incomeTotal"></b></div>
+      <div><span class="muted">ထွက်ငွေ</span><b id="expenseTotal"></b></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 id="formTitle">စာရင်းအသစ်</h2>
+    <form id="txForm">
+      <div class="seg" role="radiogroup" aria-label="အမျိုးအစား">
+        <label><input type="radio" name="type" value="expense" checked><span>ထွက်ငွေ</span></label>
+        <label><input type="radio" name="type" value="income"><span>ဝင်ငွေ</span></label>
+      </div>
+      <div class="grid">
+        <div class="field full"><label for="amount">ငွေပမာဏ</label><input id="amount" type="number" inputmode="decimal" min="0.01" step="any" required></div>
+        <div class="field"><label for="currency">ငွေကြေး</label><select id="currency"><option>MMK</option><option>USD</option><option>THB</option><option>EUR</option><option>SGD</option><option>CNY</option><option>MYR</option><option>JPY</option></select></div>
+        <div class="field"><label for="category">Category</label><select id="category"></select></div>
+        <div class="field full hidden" id="rateField"><label for="rate" id="rateLabel"></label><input id="rate" type="number" inputmode="decimal" min="0.000001" step="any" value="1" required></div>
+        <div class="field full"><label for="description">အကြောင်းအရာ (မဖြည့်လည်းရ)</label><input id="description" maxlength="120" placeholder="ဥပမာ - ထမင်းဆိုင်"></div>
+        <div class="field full"><label for="date">ရက်စွဲ</label><input id="date" type="date" required></div>
+      </div>
+      <button type="submit" id="saveBtn" class="wide">သိမ်းမည်</button>
+      <button type="button" id="cancelEdit" class="secondary wide hidden">မပြင်တော့ပါ</button>
+    </form>
+  </div>
+</section>
+
+<section id="page-list" class="page hidden">
+  <div class="card">
+    <input id="search" type="search" placeholder="ရှာရန်…" aria-label="ရှာရန်">
+    <div class="filters">
+      <select id="month" aria-label="လ"></select>
+      <select id="filterType" aria-label="အမျိုးအစား"><option value="all">ဝင်/ထွက် အားလုံး</option><option value="income">ဝင်ငွေ</option><option value="expense">ထွက်ငွေ</option></select>
+      <select id="filterCategory" class="full" aria-label="Category"></select>
+    </div>
+  </div>
+  <div class="card">
+    <div class="head"><h2>မှတ်တမ်း <span class="pill" id="shownCount"></span></h2><button class="secondary small" id="csvBtn">CSV ထုတ်</button></div>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section id="page-report" class="page hidden">
+  <div class="card">
+    <div class="field"><label for="reportMonth">လရွေးရန်</label><select id="reportMonth"></select></div>
+    <div class="stats">
+      <div><span class="muted">ဝင်ငွေ</span><b class="green" id="reportIncome"></b></div>
+      <div><span class="muted">ထွက်ငွေ</span><b class="red" id="reportExpense"></b></div>
+    </div>
+    <p>အသားတင်: <strong id="reportNet"></strong></p>
+  </div>
+  <div class="card"><h2>အသုံးစရိတ် Category အလိုက်</h2><div id="catBars"></div></div>
+  <button id="pdfBtn" class="wide no-print">PDF Report ထုတ်မည်</button>
+  <p class="note no-print">ရွေးချယ်ထားသော လအတွက် PDF ဖိုင် တိုက်ရိုက်ထုတ်ယူ/သိမ်းဆည်းနိုင်ပါသည်။</p>
+  <div id="printDetail" class="print-only"></div>
+</section>
+
+<section id="page-settings" class="page hidden">
+  <div class="card">
+    <h2>Backup</h2>
+    <button id="backupBtn" class="wide">Backup ဖိုင် သိမ်းမည်</button>
+    <button id="restoreBtn" class="secondary wide">Backup ပြန်ထည့်မည်</button>
+    <input id="restoreFile" type="file" accept=".json,application/json" class="hidden">
+    <p class="note">စာရင်းများကို ဤဖုန်းထဲတွင် သိမ်းထားသည်။ Browser data ရှင်းလျှင် ပျက်နိုင်သဖြင့် Backup ပုံမှန်လုပ်ပါ။</p>
+    <p class="note" id="lastBackup"></p>
+  </div>
+  <div class="card">
+    <h2>PIN Lock</h2>
+    <div class="grid">
+      <div class="field"><label for="newPin">PIN အသစ် (၄–၈ လုံး)</label><input id="newPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <div class="field"><label for="confirmPin">ထပ်ထည့်ပါ</label><input id="confirmPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+    </div>
+    <button id="setPinBtn" class="wide">PIN သတ်မှတ်မည်</button>
+    <button id="bioSetupBtn" class="secondary wide">လက်ဗွေ / မျက်နှာ ထည့်မည်</button>
+    <button id="removePinBtn" class="danger wide">PIN ပိတ်မည်</button>
+    <p class="note">PIN မေ့လျှင် ပြန်ယူ၍မရပါ။ PIN သည် data ကို encrypt မလုပ်ပါ။</p>
+  </div>
+  <details class="card">
+    <summary>Cloud Sync (မသုံးလည်းရ) <span class="pill" id="cloudState">ဖုန်းထဲသာ</span></summary>
+    <p class="note">Firebase project လိုအပ်သည်။ README ကိုကြည့်ပါ။</p>
+    <div class="field"><label for="firebaseConfig">Firebase Config</label><textarea id="firebaseConfig" rows="6" spellcheck="false"></textarea></div>
+    <button id="saveFirebase" class="secondary wide">Config သိမ်းမည်</button>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+    <div class="field"><label for="password">Password (အနည်းဆုံး ၆ လုံး)</label><input id="password" type="password" autocomplete="current-password"></div>
+    <div class="row"><button id="loginBtn">Login</button><button id="registerBtn" class="secondary">Register</button><button id="logoutBtn" class="secondary">Logout</button></div>
+    <button id="syncBtn" class="secondary wide">ယခု Sync လုပ်မည်</button>
+  </details>
+</section>
+</main>
+
+<nav class="tabs">
+  <button data-page="home" class="on">＋<span>စာရင်းသွင်း</span></button>
+  <button data-page="list">☰<span>မှတ်တမ်း</span></button>
+  <button data-page="report">◔<span>အစီရင်ခံ</span></button>
+  <button data-page="settings">⚙<span>ဆက်တင်</span></button>
+</nav>
+</div>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

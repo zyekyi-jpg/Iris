@@ -1,0 +1,9 @@
+{
+  "appId": "com.iris.financetracker",
+  "appName": "Iris",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
